@@ -1,0 +1,807 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+import {
+  Menu,
+  X,
+  ArrowRight,
+  User,
+  Briefcase,
+  Mail,
+  Sparkles,
+  Palette,
+  Star,
+  Globe2,
+  BadgeInfo,
+  Layers3,
+  ChevronRight,
+  ShieldCheck,
+  Wand2,
+  PhoneCall,
+} from "lucide-react";
+
+const works = {
+  logos: [
+    { title: "Pirates Logo", image: "https://raw.githubusercontent.com/abraradib2026/my-pic/50411781e8eb5d8f0e2119740744bea607515f00/Pirates.png", type: "Brand Identity" },
+  ],
+  typography: [
+    { title: "Elquire Typo 3", image: "https://raw.githubusercontent.com/abraradib2026/my-pic/main/elquire%20typ3o.jpg", type: "Typography" },
+    { title: "Elquire Typo 1", image: "https://raw.githubusercontent.com/abraradib2026/my-pic/main/elquire%20typo1.jpg", type: "Typography" },
+    { title: "Venzos 2", image: "https://raw.githubusercontent.com/abraradib2026/my-pic/main/venzos%202.jpg", type: "Typography" },
+    { title: "Venzos", image: "https://raw.githubusercontent.com/abraradib2026/my-pic/main/venzos.jpg", type: "Typography" },
+  ],
+  banners: [],
+  posters: [
+    { title: "Poster Design", image: "https://raw.githubusercontent.com/abraradib2026/my-pic/main/Untitled-2.jpg", type: "Poster" },
+  ],
+  ads: [],
+};
+
+const categories = [
+  { key: "logos", label: "Logo Designs", subtitle: "Identity systems and memorable brand marks" },
+  { key: "typography", label: "Typography", subtitle: "Expressive letterforms and premium type treatments" },
+  { key: "banners", label: "Banner & Header", subtitle: "Digital campaigns and hero visuals" },
+  { key: "posters", label: "Poster Designs", subtitle: "Editorial concepts and promotional art" },
+  { key: "ads", label: "Advertisement", subtitle: "Commercial creatives built to convert" },
+];
+
+const orderOptions = [
+  "Typography",
+  "Logo Design",
+  "Banner Design",
+  "Header Design",
+  "Poster Design",
+  "Advertisement Design",
+  "Social Media Design",
+];
+
+const marqueeItems = [
+  "Premium Brand Identity",
+  "High-End Typography",
+  "Luxury Visual Direction",
+  "Client-Ready Presentation",
+  "Agency-Level Design System",
+  "Conversion-Focused Creatives",
+];
+
+function useCursorGlow() {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const smoothX = useSpring(x, { stiffness: 160, damping: 28, mass: 0.25 });
+  const smoothY = useSpring(y, { stiffness: 160, damping: 28, mass: 0.25 });
+
+  useEffect(() => {
+    const setInitialPosition = () => {
+      x.set(window.innerWidth / 2);
+      y.set(window.innerHeight / 2);
+    };
+
+    const handleMove = (e) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+    };
+
+    setInitialPosition();
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("resize", setInitialPosition);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMove);
+      window.removeEventListener("resize", setInitialPosition);
+    };
+  }, [x, y]);
+
+  return { smoothX, smoothY };
+}
+
+function Starfield() {
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 90 }, (_, i) => ({
+        id: i,
+        size: Math.random() * 2.5 + 1,
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        duration: Math.random() * 15 + 12,
+        delay: Math.random() * 6,
+        opacity: Math.random() * 0.55 + 0.2,
+      })),
+    []
+  );
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {stars.map((star) => (
+        <motion.span
+          key={star.id}
+          className="absolute rounded-full bg-white"
+          style={{
+            width: star.size,
+            height: star.size,
+            left: `${star.left}%`,
+            top: `${star.top}%`,
+            opacity: star.opacity,
+            boxShadow: "0 0 16px rgba(255,255,255,.55)",
+          }}
+          animate={{
+            y: [0, -18, 12, 0],
+            x: [0, 6, -8, 0],
+            opacity: [star.opacity * 0.6, star.opacity, star.opacity * 0.5, star.opacity * 0.6],
+            scale: [1, 1.2, 0.92, 1],
+          }}
+          transition={{
+            repeat: Infinity,
+            duration: star.duration,
+            delay: star.delay,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SectionTitle({ icon: Icon, eyebrow, title, text }) {
+  return (
+    <div className="mb-10 max-w-3xl">
+      <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-fuchsia-200 backdrop-blur-xl">
+        <Icon className="h-4 w-4" />
+        <span>{eyebrow}</span>
+      </div>
+      <h2 className="text-3xl font-semibold tracking-tight text-white md:text-5xl">{title}</h2>
+      <p className="mt-4 text-base leading-7 text-slate-300 md:text-lg">{text}</p>
+    </div>
+  );
+}
+
+function PremiumBadge({ children }) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.25em] text-slate-300 backdrop-blur-xl">
+      <span className="h-2 w-2 rounded-full bg-fuchsia-300 shadow-[0_0_16px_rgba(244,114,182,.8)]" />
+      {children}
+    </div>
+  );
+}
+
+function FloatingOrb({ className }) {
+  return (
+    <motion.div
+      className={className}
+      animate={{ y: [0, -18, 0], x: [0, 10, 0] }}
+      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+    />
+  );
+}
+
+function MarqueeBar() {
+  return (
+    <div className="relative overflow-hidden border-y border-white/10 bg-white/5 py-4 backdrop-blur-xl">
+      <motion.div
+        className="flex gap-12 whitespace-nowrap"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+      >
+        {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+          <div key={`${item}-${idx}`} className="inline-flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-slate-300">
+            <Sparkles className="h-4 w-4 text-fuchsia-300" />
+            <span>{item}</span>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+function ProjectCard({ item, onClick, index }) {
+  return (
+    <motion.button
+      layout
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 24 }}
+      transition={{ duration: 0.45, delay: index * 0.05 }}
+      onClick={() => onClick(item)}
+      className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 text-left backdrop-blur-xl"
+      whileHover={{ y: -6, rotateX: 1, rotateY: -1 }}
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-fuchsia-500/10 via-transparent to-cyan-400/10 opacity-0 transition duration-500 group-hover:opacity-100" />
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <motion.img
+          src={item.image}
+          alt={item.title}
+          className="h-full w-full object-cover"
+          whileHover={{ scale: 1.08, rotate: 0.5 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/20 to-transparent opacity-90" />
+        <div className="absolute left-4 top-4 rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs uppercase tracking-[0.2em] text-white/90 backdrop-blur-xl">
+          {item.type}
+        </div>
+        <div className="absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.18), transparent 45%)" }} />
+      </div>
+      <div className="relative p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="text-lg font-medium text-white">{item.title}</div>
+            <div className="mt-2 text-sm text-slate-400">Click to open premium preview</div>
+          </div>
+          <div className="rounded-full border border-white/10 bg-white/5 p-3 text-slate-200 transition group-hover:bg-white group-hover:text-slate-900">
+            <ArrowRight className="h-4 w-4" />
+          </div>
+        </div>
+      </div>
+    </motion.button>
+  );
+}
+
+function MetricCard({ value, label }) {
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.06)]"
+    >
+      <div className="text-2xl font-semibold text-white">{value}</div>
+      <div className="mt-1 text-sm text-slate-400">{label}</div>
+    </motion.div>
+  );
+}
+
+function OrderModal({ isOpen, onClose }) {
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    selected: [],
+    budget: "",
+    deadline: "",
+    brandName: "",
+    details: "",
+    references: "",
+  });
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSubmitted(false);
+      setForm({
+        name: "",
+        email: "",
+        selected: [],
+        budget: "",
+        deadline: "",
+        brandName: "",
+        details: "",
+        references: "",
+      });
+    }
+  }, [isOpen]);
+
+  const handleInput = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const toggleService = (value) => {
+    setForm((prev) => ({
+      ...prev,
+      selected: prev.selected.includes(value)
+        ? prev.selected.filter((item) => item !== value)
+        : [...prev.selected, value],
+    }));
+  };
+
+  const handleOrderSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[70] overflow-y-auto bg-[#050816]/95 px-4 py-10 backdrop-blur-2xl"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-sm uppercase tracking-[0.25em] text-fuchsia-200">Project request</div>
+                <h2 className="mt-2 text-4xl font-semibold text-white">Order from Abrar Adib</h2>
+              </div>
+              <button
+                onClick={onClose}
+                className="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm text-white"
+              >
+                Go home page
+              </button>
+            </div>
+
+            {!submitted ? (
+              <form onSubmit={handleOrderSubmit} className="grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
+                <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-2xl">
+                  <h3 className="text-2xl font-semibold text-white">Tell me about your project</h3>
+                  <p className="mt-3 text-slate-400">A polished brief creates a stronger creative direction and faster delivery.</p>
+
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-2 block text-sm text-slate-300">Your name</span>
+                      <input value={form.name} onChange={(e) => handleInput("name", e.target.value)} required className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="Client name" />
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 block text-sm text-slate-300">Your email</span>
+                      <input type="email" value={form.email} onChange={(e) => handleInput("email", e.target.value)} required className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="client@email.com" />
+                    </label>
+                    <label className="block sm:col-span-2">
+                      <span className="mb-2 block text-sm text-slate-300">Brand or project name</span>
+                      <input value={form.brandName} onChange={(e) => handleInput("brandName", e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="Brand / project title" />
+                    </label>
+                  </div>
+
+                  <div className="mt-6">
+                    <span className="mb-3 block text-sm text-slate-300">Design you want</span>
+                    <div className="flex flex-wrap gap-3">
+                      {orderOptions.map((item) => (
+                        <button
+                          type="button"
+                          key={item}
+                          onClick={() => toggleService(item)}
+                          className={`rounded-full px-4 py-2 text-sm transition ${form.selected.includes(item) ? "bg-white text-slate-900" : "border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"}`}
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-2 block text-sm text-slate-300">Budget range</span>
+                      <select value={form.budget} onChange={(e) => handleInput("budget", e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none">
+                        <option value="">Select budget</option>
+                        <option>$50 - $100</option>
+                        <option>$100 - $250</option>
+                        <option>$250 - $500</option>
+                        <option>$500+</option>
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 block text-sm text-slate-300">Preferred deadline</span>
+                      <input value={form.deadline} onChange={(e) => handleInput("deadline", e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none placeholder:text-slate-500" placeholder="e.g. 7 days / urgent / flexible" />
+                    </label>
+                  </div>
+
+                  <label className="mt-6 block">
+                    <span className="mb-2 block text-sm text-slate-300">Design brief</span>
+                    <textarea value={form.details} onChange={(e) => handleInput("details", e.target.value)} maxLength={10000} rows={10} className="w-full rounded-[1.5rem] border border-white/10 bg-black/20 px-4 py-4 text-white outline-none placeholder:text-slate-500" placeholder="Explain what kind of design you want, the color palette, visual style, references, mood, audience, size, and any other important details..." />
+                    <div className="mt-2 text-right text-xs text-slate-500">{form.details.length} / 10000</div>
+                  </label>
+
+                  <label className="mt-6 block">
+                    <span className="mb-2 block text-sm text-slate-300">Reference links or extra notes</span>
+                    <textarea value={form.references} onChange={(e) => handleInput("references", e.target.value)} rows={4} className="w-full rounded-[1.5rem] border border-white/10 bg-black/20 px-4 py-4 text-white outline-none placeholder:text-slate-500" placeholder="Behance links, Pinterest moodboards, Instagram posts, competitors, file requirements, delivery format, etc." />
+                  </label>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-2xl">
+                    <h3 className="text-2xl font-semibold text-white">Why this feels premium</h3>
+                    <div className="mt-5 space-y-4 text-slate-300">
+                      <p>1. The client does not get thrown into a plain contact form.</p>
+                      <p>2. The order flow looks like a real design studio intake process.</p>
+                      <p>3. This increases trust, perceived value, and serious inquiries.</p>
+                      <p>4. It is ready for payment and email integration in the next build.</p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[2rem] border border-fuchsia-400/20 bg-gradient-to-br from-fuchsia-500/10 via-violet-500/10 to-cyan-500/10 p-6">
+                    <div className="text-sm uppercase tracking-[0.25em] text-fuchsia-200">Studio intake</div>
+                    <p className="mt-4 leading-7 text-slate-200">
+                      This version builds the full front-end order flow correctly. Real Gmail delivery and direct on-site payment still need backend integration after this UI stage.
+                    </p>
+                    <button type="submit" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-slate-900 shadow-2xl shadow-white/15">
+                      Place Order
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </form>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="rounded-[2rem] border border-white/10 bg-white/5 p-10 text-center backdrop-blur-2xl"
+              >
+                <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-fuchsia-400/20 bg-fuchsia-400/10 px-4 py-2 text-sm text-fuchsia-100">
+                  <Sparkles className="h-4 w-4" />
+                  Submission received
+                </div>
+                <h3 className="mt-6 bg-gradient-to-r from-fuchsia-300 via-violet-200 to-cyan-200 bg-clip-text text-5xl font-semibold tracking-tight text-transparent">
+                  Thank you for choosing us
+                </h3>
+                <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+                  We will contact you soon. Once backend integration is added, your client can also receive an automatic Gmail confirmation after placing the order.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                  <button onClick={onClose} className="rounded-full bg-white px-6 py-3 text-sm font-medium text-slate-900">
+                    Go home page
+                  </button>
+                  <button onClick={() => setSubmitted(false)} className="rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm text-white">
+                    Create another order
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export default function GalacticPortfolio() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("logos");
+  const [selectedWork, setSelectedWork] = useState(null);
+  const [isOrderOpen, setIsOrderOpen] = useState(false);
+  const { smoothX, smoothY } = useCursorGlow();
+
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = "smooth";
+    return () => {
+      document.documentElement.style.scrollBehavior = "auto";
+    };
+  }, []);
+
+  const gallery = works[activeCategory];
+  const cursorGlow = useMotionTemplate`radial-gradient(260px circle at ${smoothX}px ${smoothY}px, rgba(255,255,255,0.22), rgba(129,140,248,0.16) 18%, rgba(56,189,248,0.08) 36%, rgba(0,0,0,0) 65%)`;
+  const cursorGlowLarge = useMotionTemplate`radial-gradient(560px circle at ${smoothX}px ${smoothY}px, rgba(255,255,255,0.09), rgba(255,255,255,0) 55%)`;
+
+  return (
+    <div
+      className="relative min-h-screen overflow-hidden bg-[#060816] text-white"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 20% 20%, rgba(126,34,206,.22), transparent 25%), radial-gradient(circle at 80% 30%, rgba(59,130,246,.18), transparent 25%), radial-gradient(circle at 50% 70%, rgba(236,72,153,.12), transparent 30%), linear-gradient(180deg, #050816 0%, #090b1e 45%, #050816 100%)",
+      }}
+    >
+      <motion.div className="pointer-events-none fixed inset-0 z-10 hidden md:block" style={{ background: cursorGlow, mixBlendMode: "screen" }} />
+      <motion.div className="pointer-events-none fixed inset-0 z-[9] hidden md:block opacity-70" style={{ background: cursorGlowLarge }} />
+
+      <div className="pointer-events-none absolute inset-0 opacity-80">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_35%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(5,8,22,.5),rgba(5,8,22,.95))]" />
+      </div>
+
+      <FloatingOrb className="pointer-events-none absolute left-[-90px] top-[14%] h-72 w-72 rounded-full bg-fuchsia-500/15 blur-3xl" />
+      <FloatingOrb className="pointer-events-none absolute right-[-80px] top-[28%] h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
+      <FloatingOrb className="pointer-events-none absolute bottom-[10%] left-[20%] h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+      <Starfield />
+
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#050816]/50 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
+          <a href="#home" className="text-lg font-semibold tracking-[0.28em] uppercase text-white/95">
+            ABRAR ADIB
+          </a>
+
+          <nav className="hidden items-center gap-8 text-sm text-slate-300 md:flex">
+            <a href="#about" className="transition hover:text-white">About</a>
+            <a href="#portfolio" className="transition hover:text-white">Works</a>
+            <a href="#experience" className="transition hover:text-white">Experience</a>
+            <a href="#services" className="transition hover:text-white">Services</a>
+            <a href="#order" className="transition hover:text-white">Order</a>
+            <a href="#contact" className="transition hover:text-white">Contact</a>
+          </nav>
+
+          <button className="rounded-full border border-white/10 bg-white/5 p-2 md:hidden" onClick={() => setMenuOpen((v) => !v)}>
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden border-t border-white/10 bg-black/20 md:hidden">
+              <div className="flex flex-col gap-4 px-6 py-5 text-slate-300">
+                {[["About", "#about"],["Works", "#portfolio"],["Experience", "#experience"],["Services", "#services"],["Order", "#order"],["Contact", "#contact"]].map(([label, href]) => (
+                  <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <main>
+        <section id="home" className="relative mx-auto flex min-h-screen max-w-7xl items-center px-6 py-24 lg:px-8">
+          <div className="grid w-full items-center gap-16 lg:grid-cols-[1.12fr_.88fr]">
+            <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: "easeOut" }}>
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-fuchsia-400/20 bg-fuchsia-400/10 px-4 py-2 text-sm text-fuchsia-100 backdrop-blur-xl">
+                <Sparkles className="h-4 w-4" />
+                Welcome to my creative universe
+              </div>
+
+              <h1 className="max-w-5xl text-5xl font-semibold leading-[0.92] tracking-tight text-white md:text-7xl lg:text-[6.2rem]">
+                Building <span className="bg-gradient-to-r from-fuchsia-300 via-violet-200 to-cyan-200 bg-clip-text text-transparent">agency-level</span> visuals that make brands feel expensive.
+              </h1>
+
+              <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-300 md:text-xl">
+                Abrar Adib is a graphic designer with a premium portfolio experience engineered to look like a modern creative studio — cinematic, polished, immersive, and built to impress serious clients instantly.
+              </p>
+
+              <div className="mt-10 flex flex-wrap gap-4">
+                <a href="#portfolio" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-slate-900 shadow-2xl shadow-white/15">
+                  Explore Portfolio
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </a>
+                <button onClick={() => setIsOrderOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm font-medium text-white backdrop-blur-xl transition hover:bg-white/10">
+                  Start a Project
+                </button>
+              </div>
+
+              <div className="mt-12 grid max-w-3xl grid-cols-2 gap-4 md:grid-cols-4">
+                {[["40+", "Projects"],["5", "Design Fields"],["Premium", "Presentation"],["Fast", "Delivery Flow"]].map(([value, label]) => (
+                  <MetricCard key={label} value={value} label={label} />
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-300">
+                <PremiumBadge>Agency-level presentation</PremiumBadge>
+                <PremiumBadge>Client-ready ordering flow</PremiumBadge>
+                <PremiumBadge>Luxury galactic art direction</PremiumBadge>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, scale: 0.92, rotate: -4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 1.1, ease: "easeOut" }} className="relative mx-auto w-full max-w-xl">
+              <div className="absolute -inset-10 rounded-full bg-gradient-to-r from-fuchsia-500/20 via-violet-500/10 to-cyan-400/20 blur-3xl" />
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-[0_0_80px_rgba(139,92,246,.18)] backdrop-blur-2xl">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] border border-white/10">
+                  <img src="https://raw.githubusercontent.com/abraradib2026/my-pic/main/wmremove-transformed%20(1).png" alt="Profile showcase" className="h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050816] via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6">
+                    <div className="text-sm uppercase tracking-[0.25em] text-slate-300">Graphic Designer</div>
+                    <div className="mt-2 text-2xl font-semibold text-white">Abrar Adib</div>
+                    <div className="mt-2 text-sm text-slate-400">Logo • Typography • Posters • Ads • Banners</div>
+                    <div className="mt-5 grid grid-cols-2 gap-3">
+                      <div className="rounded-2xl border border-white/10 bg-black/20 p-3 backdrop-blur-xl">
+                        <div className="text-xs uppercase tracking-[0.18em] text-slate-400">Style</div>
+                        <div className="mt-1 text-sm font-medium text-white">Premium Creative</div>
+                      </div>
+                      <div className="rounded-2xl border border-white/10 bg-black/20 p-3 backdrop-blur-xl">
+                        <div className="text-xs uppercase tracking-[0.18em] text-slate-400">Focus</div>
+                        <div className="mt-1 text-sm font-medium text-white">Brand Identity</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <MarqueeBar />
+
+        <section id="about" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <motion.div initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8 }} className="relative">
+              <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-b from-fuchsia-500/15 to-cyan-400/10 blur-2xl" />
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 p-4 backdrop-blur-2xl">
+                <img src="https://raw.githubusercontent.com/abraradib2026/my-pic/main/wmremove-transformed%20(2).png" alt="About me" className="aspect-[4/5] w-full rounded-[1.5rem] object-cover" />
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8 }}>
+              <SectionTitle icon={User} eyebrow="About Me" title="A creative brand experience — not just a portfolio page" text="I create clean, memorable, and emotionally strong visual design that helps brands stand out. My work combines artistic experimentation with professional structure so each project feels premium, strategic, and client-ready." />
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {[["Name", "Abrar Adib"],["Profession", "Graphic Designer"],["Country", "Bangladesh"],["Specialty", "Branding & Visual Identity"]].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
+                    <div className="text-sm text-slate-400">{label}</div>
+                    <div className="mt-2 text-lg font-medium text-white">{value}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-8 grid gap-4 lg:grid-cols-2">
+                <div className="rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-fuchsia-500/10 via-violet-500/10 to-cyan-500/10 p-6">
+                  <div className="text-sm uppercase tracking-[0.22em] text-fuchsia-200">Creative DNA</div>
+                  <p className="mt-3 leading-7 text-slate-300">Luxury-inspired presentation, bold typography, immersive color systems, and a high-end polished feel that makes clients trust the work faster.</p>
+                </div>
+                <div className="rounded-[1.8rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+                  <div className="text-sm uppercase tracking-[0.22em] text-cyan-200">Client impression</div>
+                  <p className="mt-3 leading-7 text-slate-300">The goal is simple: make the visitor feel that they are dealing with a serious creative professional, not a random portfolio template.</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <section id="portfolio" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+          <SectionTitle icon={Palette} eyebrow="Portfolio" title="Curated like a studio showcase" text="Browse projects by category. Every image opens in a full-screen premium viewer so clients can inspect the work with clarity and confidence." />
+
+          <div className="mb-10 grid gap-4 lg:grid-cols-[0.95fr_2.05fr]">
+            <div className="rounded-[1.8rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+              <div className="text-sm uppercase tracking-[0.24em] text-fuchsia-200">Collection navigator</div>
+              <h3 className="mt-3 text-2xl font-semibold text-white">Curated design categories</h3>
+              <p className="mt-3 text-slate-300">Move through each category like a studio presentation. This feels more premium than a basic image grid.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {categories.map((cat) => (
+                <button
+                  key={cat.key}
+                  onClick={() => setActiveCategory(cat.key)}
+                  className={`min-w-[190px] rounded-[1.4rem] px-5 py-4 text-left transition ${activeCategory === cat.key ? "bg-white text-slate-900 shadow-2xl shadow-white/15" : "border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"}`}
+                >
+                  <div className="text-sm font-medium">{cat.label}</div>
+                  <div className={`mt-1 text-xs ${activeCategory === cat.key ? "text-slate-600" : "text-slate-400"}`}>{cat.subtitle}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {gallery.length > 0 ? (
+                gallery.map((item, idx) => <ProjectCard key={`${activeCategory}-${item.title}`} item={item} index={idx} onClick={setSelectedWork} />)
+              ) : (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="col-span-full rounded-[2rem] border border-dashed border-white/10 bg-white/5 p-10 text-center backdrop-blur-xl">
+                  <div className="text-xl font-medium text-white">This collection is being curated</div>
+                  <p className="mt-3 text-slate-400">Add more work here later to expand the studio-level presentation.</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </section>
+
+        <section id="experience" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+          <SectionTitle icon={Briefcase} eyebrow="Background & Experience" title="Creative thinking backed by premium presentation" text="This site is designed to make the work feel more expensive, more organized, and more trustworthy at first glance." />
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              { icon: Star, title: "Visual Identity", text: "Building strong brand presence with logos, color systems, composition, and polished presentation." },
+              { icon: Globe2, title: "Client-Focused Work", text: "Designing with purpose so visuals look attractive while also supporting marketing and trust." },
+              { icon: BadgeInfo, title: "Professional Presentation", text: "Layouts, previews, and mockups that help clients understand quality instantly." },
+            ].map((card) => (
+              <motion.div key={card.title} whileHover={{ y: -6 }} className="rounded-[1.8rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.06)]">
+                <card.icon className="h-8 w-8 text-fuchsia-200" />
+                <h3 className="mt-5 text-xl font-semibold text-white">{card.title}</h3>
+                <p className="mt-3 leading-7 text-slate-300">{card.text}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div className="rounded-[2rem] border border-white/10 bg-gradient-to-br from-fuchsia-500/10 via-violet-500/10 to-cyan-500/10 p-7">
+              <div className="text-sm uppercase tracking-[0.25em] text-fuchsia-200">Studio philosophy</div>
+              <h3 className="mt-4 text-2xl font-semibold text-white">Design should feel elevated before the client even reads a word</h3>
+              <p className="mt-4 leading-7 text-slate-300">That is why this site is structured like an agency presentation: immersive hero, curated categories, premium previews, and a clear order flow that reduces friction.</p>
+            </div>
+            <div className="rounded-[2rem] border border-white/10 bg-white/5 p-7 backdrop-blur-xl">
+              <div className="text-sm uppercase tracking-[0.25em] text-cyan-200">Positioning</div>
+              <h3 className="mt-4 text-2xl font-semibold text-white">Not just a freelancer portfolio — a creative brand experience</h3>
+              <p className="mt-4 leading-7 text-slate-300">This presentation style makes clients feel they are browsing a premium creative studio, which increases trust and perceived value.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+          <SectionTitle icon={Layers3} eyebrow="Services" title="Built to look premium and convert interest into trust" text="This section gives the website a stronger agency feeling by showing structured capabilities instead of random skill labels." />
+
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
+            {["Logo Design", "Typography Art", "Poster Design", "Banner & Header Design", "Advertisement Creative"].map((service) => (
+              <motion.div key={service} whileHover={{ y: -5, scale: 1.02 }} className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5 text-center text-slate-200 backdrop-blur-xl transition hover:bg-white/10">
+                {service}
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-8 rounded-[2rem] border border-white/10 bg-gradient-to-r from-white/5 to-transparent p-6 backdrop-blur-xl">
+            <div className="text-sm uppercase tracking-[0.25em] text-slate-400">Why clients order</div>
+            <div className="mt-3 grid gap-4 md:grid-cols-3">
+              <div>
+                <div className="text-lg font-medium text-white">Clear communication</div>
+                <p className="mt-2 text-sm leading-6 text-slate-400">Clients can describe visual direction, colors, and references in detail.</p>
+              </div>
+              <div>
+                <div className="text-lg font-medium text-white">Professional look</div>
+                <p className="mt-2 text-sm leading-6 text-slate-400">A premium presentation increases trust before the first conversation starts.</p>
+              </div>
+              <div>
+                <div className="text-lg font-medium text-white">Smooth ordering</div>
+                <p className="mt-2 text-sm leading-6 text-slate-400">The website flows like a modern design agency rather than a simple gallery page.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="order" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+          <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 p-8 backdrop-blur-2xl md:p-12">
+            <SectionTitle icon={Wand2} eyebrow="Order Now" title="A project inquiry flow that feels expensive" text="This section is designed to make the site feel like a serious creative agency. It invites the client into a polished intake experience instead of a plain contact box." />
+
+            <div className="grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
+              <div className="rounded-[1.8rem] border border-white/10 bg-black/10 p-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {["Logo Design", "Typography Design", "Banner & Header Design", "Poster Design", "Advertisement Design", "Social Media Creative"].map((item) => (
+                    <div key={item} className="rounded-2xl border border-white/10 bg-white/5 p-4 text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,.05)]">
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-fuchsia-500/10 via-violet-500/10 to-cyan-500/10 p-6">
+                <div className="text-sm uppercase tracking-[0.25em] text-fuchsia-200">Premium request flow</div>
+                <h3 className="mt-4 text-3xl font-semibold text-white">Order directly from the website</h3>
+                <p className="mt-4 leading-7 text-slate-300">Clients can open a dedicated request page, select the design type, describe the style, mention colors and references, and submit the project brief without needing to leave the site.</p>
+                <div className="mt-6 space-y-3 text-sm text-slate-200">
+                  <div className="rounded-2xl border border-white/10 bg-black/15 px-4 py-3">Multi-step premium inquiry feel</div>
+                  <div className="rounded-2xl border border-white/10 bg-black/15 px-4 py-3">Detailed brief collection for better orders</div>
+                  <div className="rounded-2xl border border-white/10 bg-black/15 px-4 py-3">Perfect base for Stripe + email integration</div>
+                </div>
+                <button onClick={() => setIsOrderOpen(true)} className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-slate-900 shadow-2xl shadow-white/15">
+                  Order Now
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+          <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 p-8 backdrop-blur-2xl md:p-12">
+            <SectionTitle icon={PhoneCall} eyebrow="Contact" title="Make the final step feel frictionless" text="Clients should always know how to reach you fast. This keeps the site professional and conversion-friendly." />
+            <div className="grid gap-6 md:grid-cols-3">
+              {[["Email", "abraradib@business.com"],["Instagram", "@abraradib"],["Behance / Portfolio", "behance.net/abraradib"]].map(([label, value]) => (
+                <motion.div key={label} whileHover={{ y: -4 }} className="rounded-2xl border border-white/10 bg-black/10 p-5">
+                  <div className="text-sm text-slate-400">{label}</div>
+                  <div className="mt-2 text-lg font-medium text-white">{value}</div>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-4">
+              <button onClick={() => setIsOrderOpen(true)} className="rounded-full bg-white px-6 py-3 text-sm font-medium text-slate-900">Start a Project</button>
+              <a href="#portfolio" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm font-medium text-white">
+                View Work
+                <ChevronRight className="h-4 w-4" />
+              </a>
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+                <ShieldCheck className="h-4 w-4" />
+                Professional and trust-focused presentation
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/10 px-6 py-8 text-center text-sm text-slate-400">
+        © 2026 Abrar Adib — Designed to feel premium, trusted, and memorable.
+      </footer>
+
+      <AnimatePresence>
+        {selectedWork && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedWork(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl">
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.35 }}
+              className="max-h-[92vh] max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-[#090b1e] shadow-[0_30px_120px_rgba(0,0,0,.55)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img src={selectedWork.image} alt={selectedWork.title} className="max-h-[82vh] w-full object-contain" />
+              <div className="flex items-center justify-between gap-4 border-t border-white/10 px-6 py-4">
+                <div>
+                  <div className="text-lg font-medium text-white">{selectedWork.title}</div>
+                  <div className="text-sm text-slate-400">Click outside the image to close</div>
+                </div>
+                <button onClick={() => setSelectedWork(null)} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white">
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <OrderModal isOpen={isOrderOpen} onClose={() => setIsOrderOpen(false)} />
+    </div>
+  );
+}
